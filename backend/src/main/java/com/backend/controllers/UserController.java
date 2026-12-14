@@ -1,5 +1,7 @@
 package com.backend.controllers;
 
+import com.backend.dto.LoginReq;
+import com.backend.dto.LoginRes;
 import com.backend.dto.RegisterReq;
 import com.backend.dto.RegisterRes;
 import com.backend.entity.User;
@@ -24,6 +26,11 @@ public class UserController {
     @PostMapping("/register")
     public ResponseEntity<RegisterRes> register(@RequestBody @Valid RegisterReq req, HttpServletResponse response) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.register(req, response));
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginRes> login(@RequestBody @Valid LoginReq req, HttpServletResponse response) {
+        return ResponseEntity.status(HttpStatus.OK).body(userService.login(req, response));
     }
 
 }
