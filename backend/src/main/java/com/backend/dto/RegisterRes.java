@@ -8,5 +8,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class RegisterRes {
+    private String email;
+    private String fullName;
     private String message;
 }

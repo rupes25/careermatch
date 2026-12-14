@@ -75,7 +75,7 @@ public class UserService {
 
         LoginRes res = new LoginRes();
         res.setMessage("Login successful.");
-        
+        res.setEmail(email);
 
         return res;
 
@@ -87,8 +87,10 @@ public class UserService {
 
 
 
-    private RegisterRes mapToDto(User auth, String message){
+    private RegisterRes mapToDto(User user, String message){
         RegisterRes res = new RegisterRes();
+        res.setEmail(user.getEmail());
+        res.setFullName(user.getFullName());
         res.setMessage(message);
         return res;
     }
