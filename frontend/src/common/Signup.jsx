@@ -2,7 +2,9 @@
 import { useState } from "react";
 import "./Signup.css";
 import { authApi } from "../api/axios";
-import { Navigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
 
 function Icon({ name, size = 20 }) {
   const icons = {
@@ -380,6 +382,9 @@ function PasswordStrength({ password }) {
 ======================================== */
 
 function SignupForm() {
+  const navigate = useNavigate();
+  const { checkAuth } = useContext(AuthContext);
+
   const [formData, setFormData] = useState({
     fullName: "",
     email: "",
@@ -390,6 +395,7 @@ function SignupForm() {
   const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [errors, setErrors] = useState({});
   const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (field, value) => {
     setFormData((previous) => ({
@@ -410,6 +416,8 @@ function SignupForm() {
 
   const handleSubmit = async(e) => {
     e.preventDefault();
+
+    if (loading) return;
 
     const validationErrors = {};
 
@@ -439,33 +447,34 @@ function SignupForm() {
       return;
     }
 
-   try{
-    const response = await authApi.post("/register",{
-        email:formData.email,
-        fullName:formData.fullName,
-        password:formData.password
+   setLoading(true);
+
+   try {
+    const response = await authApi.post("/register", {
+       email:formData.email,
+       fullName:formData.fullName,
+       password:formData.password
     });
 
-     setNotice(response.data.message);
+    const user = await checkAuth();
 
-    setFormData({
-      fullName:"",
-      email:"",
-      password:"",
-      confirmPassword:"",
-    })
-    setAcceptedTerms(false);
-    
-    Navigate('/home')
+    if (!user) {
+     alert("Account created, but sign-in could not be verified. Please try signing in.");
+     return;
+    }
 
-   }
-   catch(err){
-       alert(
+    setNotice(response.data.message);
+    navigate("/home", { replace: true });
+
+   } catch(err) {
+    alert(
         err.response?.data?.message ||
         "Registration failed. Please try again."
     );
 
     console.error(err);
+   } finally {
+    setLoading(false);
    }
 
   };
@@ -622,8 +631,9 @@ function SignupForm() {
           <button
             type="submit"
             className="cs-submit-btn"
+            disabled={loading}
           >
-            <span>Create my account</span>
+            <span>{loading ? "Creating account..." : "Create my account"}</span>
             <Icon name="arrow" size={20} />
           </button>
 

@@ -10,5 +10,6 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 public class LoginRes {
     private String email;
+    private String fullName;
     private String message;
 }

@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authApi } from "../api/axios";
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext.jsx";
 import "./Login.css";
 
 function Icon({ name, size = 20 }) {
@@ -279,6 +281,7 @@ function Showcase() {
 function LoginForm() {
 
   const navigate = useNavigate();
+  const { setAuthenticatedUser } = useContext(AuthContext);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -289,7 +292,7 @@ function LoginForm() {
 
   // LOGIN API INTEGRATION
 
-  const handleSubmit = async (e) => {
+ const handleSubmit = async (e) => {
 
     e.preventDefault();
 
@@ -299,35 +302,31 @@ function LoginForm() {
 
     try {
 
-      const response = await authApi.post("/login", {
-        email: email.trim(),
-        password: password
-      });
+        const response = await authApi.post("/login", {
+            email: email.trim(),
+            password: password
+        });
 
-      alert(response.data.message || "Login successful.");
+        setAuthenticatedUser(response.data);
 
-      setEmail("");
-      setPassword("");
+        setEmail("");
+        setPassword("");
 
-      navigate("/home", { replace: true });
+        navigate("/home", { replace: true });
 
     } catch (err) {
 
-      alert(
-        err.response?.data?.message ||
-        (err.response?.status === 401
-          ? "Invalid login credentials."
-          : "Login failed. Please try again.")
-      );
+        console.error(err);
 
-      console.error(err);
+        alert(
+            err.response?.data?.message || "Login failed."
+        );
 
     } finally {
 
-      setLoading(false);
-
+        setLoading(false);
     }
-  };
+};
 
 
   return (

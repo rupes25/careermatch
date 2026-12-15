@@ -1,29 +1,49 @@
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import "./App.css";
+import { Toaster } from "react-hot-toast";
 
-import { BrowserRouter, Route,Routes } from 'react-router-dom'
-import './App.css'
-import Dashboard from './common/Dashboard'
-import Login from './common/Login'
-import Signup from './common/Signup'
-import Home from './Home'
+import Dashboard from "./common/Dashboard";
+import Login from "./common/Login";
+import Signup from "./common/Signup";
+import Home from "./pages/Home.jsx";
+
+import ProtectedRoute from "./Config/ProtectedRoute.jsx";
+import { AuthProvider } from "./context/AuthProvider";
+// import Profile from "./components/Profile.jsx";
 
 function App() {
-  // const [count, setCount] = useState(0)
-
   return (
     <BrowserRouter>
-    <Routes>
-      {/* common routes */}
-      <Route path='/' element = {<Dashboard/>}/>
-      <Route path='/login' element = {<Login/>}/>
-      <Route path='signup' element = {<Signup/>}/>
+      <Toaster
+        position="top-right"
+        toastOptions={{
+          duration: 3000,
+          style: {
+            background: "#163832",
+            color: "#DAF1DE",
+            border: "1px solid #235347",
+            borderRadius: "12px",
+          },
+        }}
+      />
+      <AuthProvider>
+        <Routes>
 
+          {/* Public Routes */}
+          <Route path="/" element={<Dashboard />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
 
-      <Route path='home' element = {<Home/>}/>
+          {/* Protected Routes */}
+          <Route element={<ProtectedRoute />}>
+            <Route path="/home" element={<Home />} />
+            {/* <Route path="/profile" element={<Profile />} /> */}
+          </Route>
 
-
-    </Routes>
+        </Routes>
+      </AuthProvider>
     </BrowserRouter>
-  )
+  );
 }
 
-export default App
+export default App;

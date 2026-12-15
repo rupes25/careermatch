@@ -1,5 +1,5 @@
 
-import { useRef, useState } from "react";
+import { useState } from "react";
 import "./Dashboard.css";
 
 const jobs = [
@@ -327,128 +327,6 @@ function Hero() {
   );
 }
 
-function ResumeUpload() {
-  const fileRef = useRef(null);
-
-  const [file, setFile] = useState(null);
-  const [dragging, setDragging] = useState(false);
-  const [error, setError] = useState("");
-
-  const handleFile = (selectedFile) => {
-    if (!selectedFile) return;
-
-    setError("");
-
-    if (!/\.(pdf|doc|docx)$/i.test(selectedFile.name)) {
-      setError("Please select a PDF, DOC or DOCX file.");
-      return;
-    }
-
-    if (selectedFile.size > 10 * 1024 * 1024) {
-      setError("Your resume must be smaller than 10 MB.");
-      return;
-    }
-
-    if (selectedFile.size === 0) {
-      setError("The selected file is empty.");
-      return;
-    }
-
-    setFile(selectedFile);
-  };
-
-  const removeFile = () => {
-    setFile(null);
-    setError("");
-
-    if (fileRef.current) {
-      fileRef.current.value = "";
-    }
-  };
-
-  return (
-    <section className="cm-upload-section" id="resume-upload">
-      <div className="cm-upload-intro">
-        <span className="cm-section-label">01 / GET STARTED</span>
-        <h2>Let your resume do the talking.</h2>
-        <p>
-          One document. Opportunities built around your profile.
-        </p>
-      </div>
-
-      <div className="cm-upload-wrapper">
-        <div
-          className={`cm-dropzone ${dragging ? "cm-dragging" : ""}`}
-          onDragOver={(e) => {
-            e.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(e) => {
-            e.preventDefault();
-            setDragging(false);
-            handleFile(e.dataTransfer.files[0]);
-          }}
-        >
-          <input
-            type="file"
-            ref={fileRef}
-            accept=".pdf,.doc,.docx"
-            hidden
-            onChange={(e) => handleFile(e.target.files[0])}
-          />
-
-          <div className="cm-upload-icon">
-            <Icon name={file ? "file" : "upload"} size={26} />
-          </div>
-
-          <div className="cm-upload-text">
-            <h3>
-              {file ? file.name : "Drag and drop your resume"}
-            </h3>
-
-            <p>
-              {file
-                ? `${(file.size / 1024).toFixed(1)} KB · Ready for analysis`
-                : "PDF, DOC or DOCX · Maximum file size 10 MB"}
-            </p>
-          </div>
-
-          {file ? (
-            <button
-              className="cm-remove-btn"
-              onClick={removeFile}
-              aria-label="Remove resume"
-            >
-              <Icon name="close" />
-            </button>
-          ) : (
-            <button
-              className="cm-primary-btn"
-              onClick={() => fileRef.current?.click()}
-            >
-              Browse files
-              <Icon name="arrow" size={16} />
-            </button>
-          )}
-        </div>
-
-        {error && (
-          <p className="cm-upload-error" role="alert">
-            {error}
-          </p>
-        )}
-
-        {file && (
-          <div className="cm-upload-success" role="status">
-            <Icon name="check" size={17} />
-            Resume selected successfully. Analysis is not connected yet.
-          </div>
-        )}
-      </div>
-    </section>
-  );
-}
 
 function JobCard({ job, saved, onSave }) {
   return (
@@ -743,7 +621,7 @@ function Dashboard() {
 
       <main className="cm-container">
         <Hero />
-        <ResumeUpload />
+
         <JobDiscovery />
         <HowItWorks />
       </main>

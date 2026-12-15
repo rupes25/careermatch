@@ -1,6 +1,10 @@
-import { useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useContext, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "../pages/Home.css";
+import { authApi } from "../api/axios";
+import { AuthContext } from "../context/AuthContext";
+import Profile from "../components/Profile";
+import toast from "react-hot-toast";
 
 function Icon({ name, size = 20 }) {
   const icons = {
@@ -176,9 +180,8 @@ function Sidebar({ open, onClose, userName }) {
               aria-current={
                 item.path === "/home" ? "page" : undefined
               }
-              className={`ch-nav-item ${
-                item.path === "/home" ? "ch-nav-active" : ""
-              }`}
+              className={`ch-nav-item ${item.path === "/home" ? "ch-nav-active" : ""
+                }`}
             >
               <Icon name={item.icon} size={19} />
 
@@ -231,7 +234,7 @@ function Sidebar({ open, onClose, userName }) {
   );
 }
 
-function Header({ onMenu, userName }) {
+function Header({ onMenu, onLogout, loggingOut }) {
   const [search, setSearch] = useState("");
   const [showNotifications, setShowNotifications] = useState(false);
 
@@ -295,17 +298,23 @@ function Header({ onMenu, userName }) {
           )}
         </div>
 
-        <Link
-          to="/profile"
-          className="ch-avatar ch-header-avatar"
-          aria-label="Your profile"
+        <Profile />
+
+        <button
+          className="ch-icon-button"
+          onClick={onLogout}
+          disabled={loggingOut}
+          aria-label="Sign out"
+          title={loggingOut ? "Signing out..." : "Sign out"}
         >
-          {userName?.charAt(0).toUpperCase() || "U"}
-        </Link>
+          <Icon name="logout" size={19} />
+        </button>
       </div>
     </header>
   );
 }
+
+
 
 function ResumeVisual() {
   return (
@@ -593,9 +602,8 @@ function GettingStarted({ resume }) {
         {steps.map((step, index) => (
           <div className="ch-step" key={step.title}>
             <div
-              className={`ch-step-number ${
-                step.completed ? "ch-step-completed" : ""
-              }`}
+              className={`ch-step-number ${step.completed ? "ch-step-completed" : ""
+                }`}
             >
               {step.completed ? (
                 <Icon name="check" size={15} />
@@ -621,14 +629,16 @@ function GettingStarted({ resume }) {
 }
 
 function Home() {
+  const navigate = useNavigate();
+  const { user, setUser } = useContext(AuthContext);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [resume, setResume] = useState(null);
   const [fileError, setFileError] = useState("");
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const fileInputRef = useRef(null);
 
-  // Replace with authenticated user details from backend.
-  const userName = "";
+  const userName = user?.fullName || "";
 
   // Replace with actual statistics from backend.
   const stats = {
@@ -641,7 +651,25 @@ function Home() {
     fileInputRef.current?.click();
   };
 
-  const handleFileChange = (e) => {
+  const handleLogout = async () => {
+    if (loggingOut) return;
+
+    setLoggingOut(true);
+
+    try {
+      await authApi.post("/logout");
+      setUser(null);
+      navigate("/login", { replace: true });
+    } catch (error) {
+      console.error(error);
+      alert(error.response?.data?.message || "Logout failed. Please try again.");
+    } finally {
+      setLoggingOut(false);
+    }
+  };
+
+  const handleFileChange = async (e) => {
+
     const file = e.target.files?.[0];
 
     if (!file) return;
@@ -651,24 +679,41 @@ function Home() {
     const extension = file.name.split(".").pop()?.toLowerCase();
 
     if (!["pdf", "doc", "docx"].includes(extension)) {
-      setFileError("Please select a PDF, DOC or DOCX file.");
+      setFileError("Invalid file format.");
       e.target.value = "";
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setFileError("Resume size must not exceed 5 MB.");
+    if (file.size > 3 * 1024 * 1024 || file.size === 0) {
+      setFileError("Invalid file size. Maximum 3 MB.");
       e.target.value = "";
       return;
     }
 
-    setResume(file);
+    try {
 
-    // Connect resume upload API here.
-    // const formData = new FormData();
-    // formData.append("resume", file);
+      const formData = new FormData();
+      formData.append("resume", file);
 
-    e.target.value = "";
+      // Resume upload API yaha call karna hai
+     await authApi.post("/resume", formData, {
+        headers: {
+            "Content-Type": "multipart/form-data"
+        }
+    });
+
+      setResume(file);
+      toast.success("Resume uploaded successfully!");
+
+    } catch (error) {
+
+      toast.error("Resume upload failed!");
+      console.log(error);
+
+    } finally {
+
+      e.target.value = "";
+    }
   };
 
   return (
@@ -682,7 +727,8 @@ function Home() {
       <div className="ch-main">
         <Header
           onMenu={() => setSidebarOpen(true)}
-          userName={userName}
+          onLogout={handleLogout}
+          loggingOut={loggingOut}
         />
 
         <main className="ch-content">

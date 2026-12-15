@@ -4,18 +4,14 @@ import com.backend.dto.LoginReq;
 import com.backend.dto.LoginRes;
 import com.backend.dto.RegisterReq;
 import com.backend.dto.RegisterRes;
-import com.backend.entity.User;
 import com.backend.service.UserService;
-import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.security.core.Authentication;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -31,6 +27,23 @@ public class UserController {
     @PostMapping("/login")
     public ResponseEntity<LoginRes> login(@RequestBody @Valid LoginReq req, HttpServletResponse response) {
         return ResponseEntity.status(HttpStatus.OK).body(userService.login(req, response));
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout(HttpServletResponse response) {
+        userService.logout(response);
+        return ResponseEntity.noContent().build();
+    }
+
+
+    @GetMapping("/me")
+    public ResponseEntity<RegisterRes> currentUser(Authentication authentication) {
+
+        String userId = authentication.getName();
+
+        return ResponseEntity.ok(
+                userService.currentUser(userId)
+        );
     }
 
 }
