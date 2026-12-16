@@ -5,7 +5,8 @@ import { Toaster } from "react-hot-toast";
 import Dashboard from "./common/Dashboard";
 import Login from "./common/Login";
 import Signup from "./common/Signup";
-import Home from "./pages/Home.jsx";
+import Home, { Workspace } from "./pages/Home.jsx";
+import Resume from "./pages/Resume.jsx";
 
 import ProtectedRoute from "./Config/ProtectedRoute.jsx";
 import { AuthProvider } from "./context/AuthProvider";
@@ -36,7 +37,10 @@ function App() {
 
           {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
-            <Route path="/home" element={<Home />} />
+            <Route element={<Workspace />}>
+              <Route path="/home" element={<Home />} />
+              <Route path="/resume" element={<Resume />} />
+            </Route>
             {/* <Route path="/profile" element={<Profile />} /> */}
           </Route>
 

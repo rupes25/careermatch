@@ -1,5 +1,5 @@
 import { useContext, useRef, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import "../pages/Home.css";
 import { authApi } from "../api/axios";
 import { AuthContext } from "../context/AuthContext";
@@ -142,6 +142,7 @@ function Brand() {
 }
 
 function Sidebar({ open, onClose, userName }) {
+  const { pathname } = useLocation();
   return (
     <>
       {open && (
@@ -178,16 +179,16 @@ function Sidebar({ open, onClose, userName }) {
               to={item.path}
               onClick={onClose}
               aria-current={
-                item.path === "/home" ? "page" : undefined
+                item.path === pathname ? "page" : undefined
               }
-              className={`ch-nav-item ${item.path === "/home" ? "ch-nav-active" : ""
+              className={`ch-nav-item ${item.path === pathname ? "ch-nav-active" : ""
                 }`}
             >
               <Icon name={item.icon} size={19} />
 
               <span>{item.label}</span>
 
-              {item.path === "/home" && (
+              {item.path === pathname && (
                 <span className="ch-active-indicator" />
               )}
             </Link>
@@ -235,6 +236,7 @@ function Sidebar({ open, onClose, userName }) {
 }
 
 function Header({ onMenu, onLogout, loggingOut }) {
+  const { pathname } = useLocation();
   const [search, setSearch] = useState("");
   const [showNotifications, setShowNotifications] = useState(false);
 
@@ -258,7 +260,7 @@ function Header({ onMenu, onLogout, loggingOut }) {
         <div className="ch-breadcrumb">
           <span>Workspace</span>
           <Icon name="chevron" size={14} />
-          <strong>Overview</strong>
+          <strong>{navigation.find(item => item.path === pathname)?.label}</strong>
         </div>
       </div>
 
@@ -529,10 +531,11 @@ function ResumeCard({ resume, onUpload }) {
         <h3>Your resume</h3>
       </div>
 
-      <div className="ch-resume-status">
+      <Link to="/resume" className="ch-resume-status">
         <span className="ch-status-dot" />
-        {resume ? "File selected" : "No resume uploaded"}
-      </div>
+        View my resume
+        <Icon name="chevron" size={14} />
+      </Link>
 
       {resume ? (
         <div className="ch-selected-file">
@@ -617,7 +620,7 @@ function GettingStarted({ resume }) {
 
               <p>
                 {index === 0 && resume
-                  ? "Resume selected. Upload pending."
+                  ? "Resume uploaded."
                   : step.description}
               </p>
             </div>
@@ -628,28 +631,11 @@ function GettingStarted({ resume }) {
   );
 }
 
-function Home() {
+export function Workspace() {
   const navigate = useNavigate();
   const { user, setUser } = useContext(AuthContext);
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [resume, setResume] = useState(null);
-  const [fileError, setFileError] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
-
-  const fileInputRef = useRef(null);
-
-  const userName = user?.fullName || "";
-
-  // Replace with actual statistics from backend.
-  const stats = {
-    matched: 0,
-    saved: 0,
-    applied: 0,
-  };
-
-  const handleUploadClick = () => {
-    fileInputRef.current?.click();
-  };
 
   const handleLogout = async () => {
     if (loggingOut) return;
@@ -666,6 +652,48 @@ function Home() {
     } finally {
       setLoggingOut(false);
     }
+  };
+
+  return (
+    <div className="ch-home">
+      <Sidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        userName={user?.fullName || ""}
+      />
+
+      <div className="ch-main">
+        <Header
+          onMenu={() => setSidebarOpen(true)}
+          onLogout={handleLogout}
+          loggingOut={loggingOut}
+        />
+
+        <main className="ch-content">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function Home() {
+  const { user } = useContext(AuthContext);
+  const [resume, setResume] = useState(null);
+  const [fileError, setFileError] = useState("");
+  const fileInputRef = useRef(null);
+
+  const userName = user?.fullName || "";
+
+  // Replace with actual statistics from backend.
+  const stats = {
+    matched: 0,
+    saved: 0,
+    applied: 0,
+  };
+
+  const handleUploadClick = () => {
+    fileInputRef.current?.click();
   };
 
   const handleFileChange = async (e) => {
@@ -716,101 +744,85 @@ function Home() {
   };
 
   return (
-    <div className="ch-home">
-      <Sidebar
-        open={sidebarOpen}
-        onClose={() => setSidebarOpen(false)}
-        userName={userName}
+    <>
+      <div className="ch-welcome">
+        <div>
+          <div className="ch-welcome-eyebrow">
+            <span className="ch-status-dot" />
+            YOUR CAREER WORKSPACE
+          </div>
+
+          <h1>
+            {userName
+              ? `Welcome back, ${userName}.`
+              : "Your next career move."}
+          </h1>
+
+          <p>
+            Discover opportunities built around your potential.
+          </p>
+        </div>
+
+        <div className="ch-date">
+          <Icon name="clock" size={17} />
+
+          {new Intl.DateTimeFormat("en-US", {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+          }).format(new Date())}
+        </div>
+      </div>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".pdf,.doc,.docx"
+        onChange={handleFileChange}
+        hidden
       />
 
-      <div className="ch-main">
-        <Header
-          onMenu={() => setSidebarOpen(true)}
-          onLogout={handleLogout}
-          loggingOut={loggingOut}
-        />
+      <Hero onUpload={handleUploadClick} />
 
-        <main className="ch-content">
-          <div className="ch-welcome">
-            <div>
-              <div className="ch-welcome-eyebrow">
-                <span className="ch-status-dot" />
-                YOUR CAREER WORKSPACE
-              </div>
+      {fileError && (
+        <div className="ch-file-error" role="alert">
+          {fileError}
 
-              <h1>
-                {userName
-                  ? `Welcome back, ${userName}.`
-                  : "Your next career move."}
-              </h1>
+          <button
+            onClick={() => setFileError("")}
+            aria-label="Dismiss error"
+          >
+            <Icon name="close" size={17} />
+          </button>
+        </div>
+      )}
 
-              <p>
-                Discover opportunities built around your potential.
-              </p>
-            </div>
+      <Stats stats={stats} />
 
-            <div className="ch-date">
-              <Icon name="clock" size={17} />
+      <div className="ch-workspace-grid">
+        <RecommendedJobs onUpload={handleUploadClick} />
 
-              {new Intl.DateTimeFormat("en-US", {
-                weekday: "long",
-                month: "long",
-                day: "numeric",
-              }).format(new Date())}
-            </div>
-          </div>
-
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept=".pdf,.doc,.docx"
-            onChange={handleFileChange}
-            hidden
+        <aside className="ch-right-column">
+          <ResumeCard
+            resume={resume}
+            onUpload={handleUploadClick}
           />
 
-          <Hero onUpload={handleUploadClick} />
-
-          {fileError && (
-            <div className="ch-file-error" role="alert">
-              {fileError}
-
-              <button
-                onClick={() => setFileError("")}
-                aria-label="Dismiss error"
-              >
-                <Icon name="close" size={17} />
-              </button>
-            </div>
-          )}
-
-          <Stats stats={stats} />
-
-          <div className="ch-workspace-grid">
-            <RecommendedJobs onUpload={handleUploadClick} />
-
-            <aside className="ch-right-column">
-              <ResumeCard
-                resume={resume}
-                onUpload={handleUploadClick}
-              />
-
-              <GettingStarted resume={resume} />
-            </aside>
-          </div>
-
-          <footer className="ch-footer">
-            <span>© 2026 CareerMatchAI</span>
-
-            <span>Designed for your next chapter.</span>
-
-            <div>
-              <Link to="/privacy">Privacy</Link>
-              <Link to="/terms">Terms</Link>
-            </div>
-          </footer>
-        </main>
+          <GettingStarted resume={resume} />
+        </aside>
       </div>
-    </div>
+
+      <footer className="ch-footer">
+        <span>© 2026 CareerMatchAI</span>
+
+        <span>Designed for your next chapter.</span>
+
+        <div>
+          <Link to="/privacy">Privacy</Link>
+          <Link to="/terms">Terms</Link>
+        </div>
+      </footer>
+    </>
   );
 }
 

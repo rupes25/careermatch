@@ -36,7 +36,7 @@ export const AuthProvider = ({ children }) => {
             });
     };
     useEffect(() => {
-        if (pathname === "/home" && !user) {
+        if (["/home", "/resume"].includes(pathname) && !user) {
             checkAuth();
         }
     }, [pathname, user]);
