@@ -691,24 +691,23 @@ function Home() {
     }
 
     try {
-
       const formData = new FormData();
       formData.append("resume", file);
 
-      // Resume upload API yaha call karna hai
-     await authApi.post("/resume", formData, {
+      const res = await authApi.post("/resume", formData, {
         headers: {
-            "Content-Type": "multipart/form-data"
+          "Content-Type": "multipart/form-data"
         }
-    });
+      });
 
       setResume(file);
-      toast.success("Resume uploaded successfully!");
+
+      toast.success(res.data.message);
 
     } catch (error) {
 
       toast.error("Resume upload failed!");
-      console.log(error);
+      console.error(error);
 
     } finally {
 
