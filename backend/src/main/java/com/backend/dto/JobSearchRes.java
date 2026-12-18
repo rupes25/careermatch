@@ -6,6 +6,8 @@ import lombok.NoArgsConstructor;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -41,4 +43,10 @@ public class JobSearchRes {
 
     @JsonProperty("job_apply_link")
     private String applyLink;
+
+    private double matchScore;
+
+    private List<String> matchedSkills;
+
+    private List<String> missingSkills;
 }

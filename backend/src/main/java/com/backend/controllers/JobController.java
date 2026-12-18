@@ -6,9 +6,11 @@ import com.backend.service.JobSearchService;
 import lombok.RequiredArgsConstructor;
 
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/jobs")
@@ -23,6 +25,17 @@ public class JobController {
     ) {
         return ResponseEntity.ok(
                 jobSearchService.searchJobs(query)
+        );
+    }
+
+    @GetMapping("/recommended")
+    public ResponseEntity<List<JobSearchRes>> recommendedJobs(
+            Authentication authentication
+    ) {
+        UUID userId = UUID.fromString(authentication.getName());
+
+        return ResponseEntity.ok(
+                jobSearchService.searchJobsForUser(userId)
         );
     }
 }
