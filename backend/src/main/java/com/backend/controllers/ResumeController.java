@@ -1,7 +1,9 @@
 package com.backend.controllers;
 
+import com.backend.dto.ResumeAnalysisRes;
 import com.backend.dto.ResumeRes;
 import com.backend.dto.ResumeViewRes;
+import com.backend.service.ResumeAnalysisService;
 import com.backend.service.ResumeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.CacheControl;
@@ -18,6 +20,7 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class ResumeController {
     private final ResumeService resumeService;
+    private final ResumeAnalysisService resumeAnalysisService;
 
     @PostMapping("/resume")
     public ResponseEntity<ResumeRes> uploadResume( @RequestParam("resume") MultipartFile file, Authentication authentication) {
@@ -38,5 +41,16 @@ public class ResumeController {
         return ResponseEntity.ok()
                 .cacheControl(CacheControl.noStore())
                 .body(resumeService.getResume(userId));
+    }
+    @PostMapping("/resume/analyze")
+    public ResponseEntity<ResumeAnalysisRes> analyzeResume(
+            Authentication authentication
+    ) {
+        UUID userId = UUID.fromString(authentication.getName());
+
+        ResumeAnalysisRes response =
+                resumeAnalysisService.analyzeUserResume(userId);
+
+        return ResponseEntity.ok(response);
     }
 }
