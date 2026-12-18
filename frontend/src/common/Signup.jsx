@@ -1,3 +1,4 @@
+import toast from "react-hot-toast";
 
 import { useState } from "react";
 import "./Signup.css";
@@ -426,9 +427,9 @@ function SignupForm() {
         "Name must be between 5 and 30 characters.";
     }
 
-    if (formData.password.length < 8) {
+    if (formData.password.length < 8 || formData.password.length > 64) {
       validationErrors.password =
-        "Password must contain at least 8 characters.";
+        "Use 8 to 64 characters.";
     }
 
     if (formData.password !== formData.confirmPassword) {
@@ -452,14 +453,14 @@ function SignupForm() {
    try {
     const response = await authApi.post("/register", {
        email:formData.email,
-       fullName:formData.fullName,
+       fullName:formData.fullName.trim(),
        password:formData.password
     });
 
     const user = await checkAuth();
 
     if (!user) {
-     alert("Account created, but sign-in could not be verified. Please try signing in.");
+     toast.error("Account created, but sign-in could not be verified. Please try signing in.");
      return;
     }
 
@@ -467,12 +468,12 @@ function SignupForm() {
     navigate("/home", { replace: true });
 
    } catch(err) {
-    alert(
+    toast.error(
         err.response?.data?.message ||
         "Registration failed. Please try again."
     );
 
-    console.error(err);
+
    } finally {
     setLoading(false);
    }

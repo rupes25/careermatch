@@ -3,7 +3,6 @@ package com.backend.config;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.context.annotation.PropertySource;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
 import software.amazon.awssdk.auth.credentials.AwsCredentialsProvider;
 import software.amazon.awssdk.auth.credentials.DefaultCredentialsProvider;
@@ -13,7 +12,6 @@ import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.presigner.S3Presigner;
 
 @Configuration
-@PropertySource(value = {"file:./src/.env", "file:./backend/src/.env"}, ignoreResourceNotFound = true)
 public class S3Config {
 
     @Value("${aws.s3.region}")
@@ -36,6 +34,8 @@ public class S3Config {
     @Bean
     public S3Client s3Client(AwsCredentialsProvider credentials) {
         return S3Client.builder()
+                .overrideConfiguration(c -> c.apiCallTimeout(java.time.Duration.ofSeconds(25))
+                        .apiCallAttemptTimeout(java.time.Duration.ofSeconds(12)))
                 .region(Region.of(region))
                 .credentialsProvider(credentials)
                 .build();

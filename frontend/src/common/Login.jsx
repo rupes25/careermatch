@@ -1,5 +1,6 @@
+import toast from "react-hot-toast";
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import { authApi } from "../api/axios";
 import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext.jsx";
@@ -281,12 +282,12 @@ function Showcase() {
 function LoginForm() {
 
   const navigate = useNavigate();
+  const { state } = useLocation();
   const { setAuthenticatedUser } = useContext(AuthContext);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
 
 
@@ -312,13 +313,13 @@ function LoginForm() {
         setEmail("");
         setPassword("");
 
-        navigate("/home", { replace: true });
+        navigate(state?.from || "/home", { replace: true });
 
     } catch (err) {
 
-        console.error(err);
 
-        alert(
+
+        toast.error(
             err.response?.data?.message || "Login failed."
         );
 
@@ -416,12 +417,7 @@ function LoginForm() {
                 Password
               </label>
 
-              <a
-                href="/forgot-password"
-                className="cl-forgot-link"
-              >
-                Forgot password?
-              </a>
+
 
             </div>
 
@@ -467,17 +463,7 @@ function LoginForm() {
 
           {/* Remember me */}
 
-          <label className="cl-remember">
 
-            <input
-              type="checkbox"
-              checked={rememberMe}
-              onChange={(e) => setRememberMe(e.target.checked)}
-            />
-
-            <span>Keep me signed in</span>
-
-          </label>
 
 
           {/* Submit button */}

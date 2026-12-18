@@ -23,6 +23,9 @@ public class ResumeAnalysis {
     @JoinColumn(name = "resume_id", nullable = false, unique = true)
     private Resume resume;
 
+    @Column(columnDefinition = "text")
+    private String profileJson;
+
     @ElementCollection
     private List<String> skills;
 

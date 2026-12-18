@@ -1,14 +1,9 @@
 package com.backend.controllers;
 
-import com.backend.dto.ResumeAnalysisRes;
-import com.backend.dto.ResumeRes;
-import com.backend.dto.ResumeViewRes;
-import com.backend.service.ResumeAnalysisService;
+import com.backend.dto.*;
 import com.backend.service.ResumeService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.CacheControl;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.*;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -16,41 +11,36 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/api/auth/")
+@RequestMapping("/api/auth/resume")
 @RequiredArgsConstructor
 public class ResumeController {
-    private final ResumeService resumeService;
-    private final ResumeAnalysisService resumeAnalysisService;
+    private final ResumeService service;
 
-    @PostMapping("/resume")
-    public ResponseEntity<ResumeRes> uploadResume( @RequestParam("resume") MultipartFile file, Authentication authentication) {
-
-        UUID userId = UUID.fromString(authentication.getName());
-
-        ResumeRes response = resumeService.saveResume(file, userId);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResumeRes uploadResume(@RequestParam MultipartFile resume, @RequestParam boolean consent, Authentication auth) {
+        return service.saveResume(resume,UUID.fromString(auth.getName()),consent,null);
     }
 
-    @GetMapping("/resume")
-    public ResponseEntity<ResumeViewRes> getResume(
-            Authentication authentication
-    ) {
-        UUID userId = UUID.fromString(authentication.getName());
-
-        return ResponseEntity.ok()
-                .cacheControl(CacheControl.noStore())
-                .body(resumeService.getResume(userId));
+    @PutMapping
+    public ResumeRes update(@RequestParam MultipartFile resume, @RequestParam UUID version,
+                            @RequestParam boolean consent, Authentication auth) {
+        return service.saveResume(resume,UUID.fromString(auth.getName()),consent,version);
     }
-    @PostMapping("/resume/analyze")
-    public ResponseEntity<ResumeAnalysisRes> analyzeResume(
-            Authentication authentication
-    ) {
-        UUID userId = UUID.fromString(authentication.getName());
 
-        ResumeAnalysisRes response =
-                resumeAnalysisService.analyzeUserResume(userId);
+    @GetMapping
+    public ResponseEntity<ResumeViewRes> getResume(Authentication auth) {
+        return ResponseEntity.ok().cacheControl(CacheControl.noStore())
+                .body(service.getResume(UUID.fromString(auth.getName())));
+    }
 
-        return ResponseEntity.ok(response);
+    @GetMapping("/analysis")
+    public ResumeAnalysisRes profile(Authentication auth) {
+        return service.getResume(UUID.fromString(auth.getName())).getAnalysis();
+    }
+
+    @PostMapping("/analyze")
+    public ResumeAnalysisRes analyzeResume(@RequestParam UUID version, @RequestParam boolean consent, Authentication auth) {
+        return service.retry(UUID.fromString(auth.getName()),version,consent);
     }
 }

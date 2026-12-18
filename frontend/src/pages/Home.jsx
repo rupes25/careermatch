@@ -1,9 +1,11 @@
-import { useContext, useRef, useState } from "react";
+import { useContext, useState } from "react";
 import { Link, Outlet, useLocation, useNavigate } from "react-router-dom";
 import "../pages/Home.css";
-import { authApi } from "../api/axios";
+import { authApi, message } from "../api/axios";
 import { AuthContext } from "../context/AuthContext";
 import Profile from "../components/Profile";
+import ResumeDashboard from "./ResumeDashboard";
+import { useResume } from "./useResume";
 import toast from "react-hot-toast";
 
 function Icon({ name, size = 20 }) {
@@ -127,9 +129,9 @@ const navigation = [
   },
 ];
 
-function Brand() {
+function Brand({ onClose }) {
   return (
-    <Link to="/home" className="ch-brand">
+    <Link to="/home" onClick={onClose} className="ch-brand">
       <span className="ch-brand-icon">
         <Icon name="sparkle" size={23} />
       </span>
@@ -153,9 +155,9 @@ function Sidebar({ open, onClose, userName }) {
         />
       )}
 
-      <aside className={`ch-sidebar ${open ? "ch-sidebar-open" : ""}`}>
+      <aside onKeyDown={e => { if (e.key === "Escape") onClose(); }} className={`ch-sidebar ${open ? "ch-sidebar-open" : ""}`}>
         <div className="ch-sidebar-top">
-          <Brand />
+          <Brand onClose={onClose} />
 
           <button
             className="ch-mobile-close"
@@ -194,14 +196,6 @@ function Sidebar({ open, onClose, userName }) {
             </Link>
           ))}
 
-          <span className="ch-nav-heading ch-preference-heading">
-            PREFERENCES
-          </span>
-
-          <Link to="/settings" className="ch-nav-item">
-            <Icon name="settings" size={19} />
-            <span>Settings</span>
-          </Link>
         </nav>
 
         <div className="ch-sidebar-bottom">
@@ -217,7 +211,7 @@ function Sidebar({ open, onClose, userName }) {
             </p>
           </div>
 
-          <Link to="/profile" className="ch-account">
+          <Link to="/home" onClick={onClose} className="ch-account">
             <div className="ch-avatar">
               {userName?.charAt(0).toUpperCase() || "U"}
             </div>
@@ -237,15 +231,6 @@ function Sidebar({ open, onClose, userName }) {
 
 function Header({ onMenu, onLogout, loggingOut }) {
   const { pathname } = useLocation();
-  const [search, setSearch] = useState("");
-  const [showNotifications, setShowNotifications] = useState(false);
-
-  const handleSearch = (e) => {
-    e.preventDefault();
-
-    // Connect job search logic here.
-  };
-
   return (
     <header className="ch-header">
       <div className="ch-header-left">
@@ -265,41 +250,6 @@ function Header({ onMenu, onLogout, loggingOut }) {
       </div>
 
       <div className="ch-header-actions">
-        <form className="ch-search" onSubmit={handleSearch}>
-          <Icon name="search" size={18} />
-
-          <input
-            type="search"
-            placeholder="Search opportunities..."
-            aria-label="Search opportunities"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-        </form>
-
-        <div className="ch-notification-wrapper">
-          <button
-            className="ch-icon-button"
-            aria-label="Notifications"
-            aria-expanded={showNotifications}
-            onClick={() => setShowNotifications(!showNotifications)}
-          >
-            <Icon name="bell" size={21} />
-          </button>
-
-          {showNotifications && (
-            <div className="ch-notification-panel">
-              <h3>Notifications</h3>
-
-              <div className="ch-notification-empty">
-                <Icon name="bell" size={24} />
-                <p>You're all caught up.</p>
-                <span>New updates will appear here.</span>
-              </div>
-            </div>
-          )}
-        </div>
-
         <Profile />
 
         <button
@@ -385,7 +335,7 @@ function ResumeVisual() {
   );
 }
 
-function Hero({ onUpload }) {
+function Hero({ children }) {
   return (
     <section className="ch-hero">
       <div className="ch-hero-grid" />
@@ -408,11 +358,7 @@ function Hero({ onUpload }) {
           your experience and ambitions.
         </p>
 
-        <button className="ch-primary-button" onClick={onUpload}>
-          <Icon name="upload" size={19} />
-          Upload your resume
-          <Icon name="arrow" size={18} />
-        </button>
+        {children}
 
         <div className="ch-hero-security">
           <Icon name="shield" size={15} />
@@ -425,215 +371,10 @@ function Hero({ onUpload }) {
   );
 }
 
-function Stats({ stats }) {
-  const items = [
-    {
-      label: "Matched jobs",
-      value: stats.matched,
-      icon: "sparkle",
-      description: "Relevant to your profile",
-      path: "/jobs",
-    },
-    {
-      label: "Saved jobs",
-      value: stats.saved,
-      icon: "bookmark",
-      description: "Opportunities to revisit",
-      path: "/saved-jobs",
-    },
-    {
-      label: "Applications",
-      value: stats.applied,
-      icon: "applications",
-      description: "Track your career progress",
-      path: "/applications",
-    },
-  ];
-
-  return (
-    <section className="ch-stats">
-      {items.map((item) => (
-        <Link
-          to={item.path}
-          className="ch-stat-card"
-          key={item.label}
-        >
-          <div className="ch-stat-top">
-            <div className="ch-stat-icon">
-              <Icon name={item.icon} size={21} />
-            </div>
-
-            <Icon name="arrow" size={17} />
-          </div>
-
-          <span className="ch-stat-label">{item.label}</span>
-
-          <strong className="ch-stat-value">{item.value}</strong>
-
-          <span className="ch-stat-description">
-            {item.description}
-          </span>
-        </Link>
-      ))}
-    </section>
-  );
-}
-
-function RecommendedJobs({ onUpload }) {
-  return (
-    <section className="ch-recommendations">
-      <div className="ch-section-header">
-        <div>
-          <h2>Recommended opportunities</h2>
-          <p>Personalized around your professional profile.</p>
-        </div>
-
-        <Link to="/jobs" className="ch-text-link">
-          Explore jobs
-          <Icon name="arrow" size={17} />
-        </Link>
-      </div>
-
-      <div className="ch-empty-state">
-        <div className="ch-empty-visual">
-          <div className="ch-empty-ring ch-empty-ring-one" />
-          <div className="ch-empty-ring ch-empty-ring-two" />
-
-          <div className="ch-empty-icon">
-            <Icon name="briefcase" size={32} />
-          </div>
-        </div>
-
-        <h3>Your opportunities start here.</h3>
-
-        <p>
-          Upload your resume to discover relevant jobs
-          based on your skills, qualifications and experience.
-        </p>
-
-        <button className="ch-secondary-button" onClick={onUpload}>
-          Get started
-          <Icon name="arrow" size={17} />
-        </button>
-      </div>
-    </section>
-  );
-}
-
-function ResumeCard({ resume, onUpload }) {
-  return (
-    <section className="ch-panel ch-resume-panel">
-      <div className="ch-panel-header">
-        <div className="ch-panel-icon">
-          <Icon name="file" size={21} />
-        </div>
-
-        <h3>Your resume</h3>
-      </div>
-
-      <Link to="/resume" className="ch-resume-status">
-        <span className="ch-status-dot" />
-        View my resume
-        <Icon name="chevron" size={14} />
-      </Link>
-
-      {resume ? (
-        <div className="ch-selected-file">
-          <Icon name="file" size={22} />
-
-          <div>
-            <strong>{resume.name}</strong>
-            <span>
-              {(resume.size / 1024).toFixed(1)} KB
-            </span>
-          </div>
-        </div>
-      ) : (
-        <p>
-          Add your resume to start discovering
-          opportunities that match your profile.
-        </p>
-      )}
-
-      <button className="ch-outline-button" onClick={onUpload}>
-        <Icon name="upload" size={17} />
-        {resume ? "Change resume" : "Upload resume"}
-      </button>
-    </section>
-  );
-}
-
-function GettingStarted({ resume }) {
-  const steps = [
-    {
-      title: "Upload your resume",
-      description: "Add your professional profile.",
-      completed: false,
-    },
-    {
-      title: "Discover matching jobs",
-      description: "Find roles aligned with your skills.",
-      completed: false,
-    },
-    {
-      title: "Apply with confidence",
-      description: "Take your next career step.",
-      completed: false,
-    },
-  ];
-
-  return (
-    <section className="ch-panel ch-guide-panel">
-      <div className="ch-panel-header">
-        <div className="ch-panel-icon">
-          <Icon name="sparkle" size={20} />
-        </div>
-
-        <h3>Getting started</h3>
-      </div>
-
-      <div className="ch-guide-progress">
-        <span>Your career journey</span>
-        <strong>0 of 3 completed</strong>
-      </div>
-
-      <div className="ch-progress-track">
-        <div style={{ width: "0%" }} />
-      </div>
-
-      <div className="ch-steps">
-        {steps.map((step, index) => (
-          <div className="ch-step" key={step.title}>
-            <div
-              className={`ch-step-number ${step.completed ? "ch-step-completed" : ""
-                }`}
-            >
-              {step.completed ? (
-                <Icon name="check" size={15} />
-              ) : (
-                index + 1
-              )}
-            </div>
-
-            <div>
-              <strong>{step.title}</strong>
-
-              <p>
-                {index === 0 && resume
-                  ? "Resume uploaded."
-                  : step.description}
-              </p>
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 export function Workspace() {
   const navigate = useNavigate();
   const { user, setUser } = useContext(AuthContext);
+  const state = useResume();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -647,8 +388,7 @@ export function Workspace() {
       setUser(null);
       navigate("/login", { replace: true });
     } catch (error) {
-      console.error(error);
-      alert(error.response?.data?.message || "Logout failed. Please try again.");
+      toast.error(message(error));
     } finally {
       setLoggingOut(false);
     }
@@ -670,160 +410,13 @@ export function Workspace() {
         />
 
         <main className="ch-content">
-          <Outlet />
+          <Outlet context={state} />
         </main>
       </div>
     </div>
   );
 }
 
-function Home() {
-  const { user } = useContext(AuthContext);
-  const [resume, setResume] = useState(null);
-  const [fileError, setFileError] = useState("");
-  const fileInputRef = useRef(null);
-
-  const userName = user?.fullName || "";
-
-  // Replace with actual statistics from backend.
-  const stats = {
-    matched: 0,
-    saved: 0,
-    applied: 0,
-  };
-
-  const handleUploadClick = () => {
-    fileInputRef.current?.click();
-  };
-
-  const handleFileChange = async (e) => {
-
-    const file = e.target.files?.[0];
-
-    if (!file) return;
-
-    setFileError("");
-
-    const extension = file.name.split(".").pop()?.toLowerCase();
-
-    if (!["pdf", "doc", "docx"].includes(extension)) {
-      setFileError("Invalid file format.");
-      e.target.value = "";
-      return;
-    }
-
-    if (file.size > 3 * 1024 * 1024 || file.size === 0) {
-      setFileError("Invalid file size. Maximum 3 MB.");
-      e.target.value = "";
-      return;
-    }
-
-    try {
-      const formData = new FormData();
-      formData.append("resume", file);
-
-      const res = await authApi.post("/resume", formData, {
-        headers: {
-          "Content-Type": "multipart/form-data"
-        }
-      });
-
-      setResume(file);
-
-      toast.success(res.data.message);
-
-    } catch (error) {
-
-      toast.error("Resume upload failed!");
-      console.error(error);
-
-    } finally {
-
-      e.target.value = "";
-    }
-  };
-
-  return (
-    <>
-      <div className="ch-welcome">
-        <div>
-          <div className="ch-welcome-eyebrow">
-            <span className="ch-status-dot" />
-            YOUR CAREER WORKSPACE
-          </div>
-
-          <h1>
-            {userName
-              ? `Welcome back, ${userName}.`
-              : "Your next career move."}
-          </h1>
-
-          <p>
-            Discover opportunities built around your potential.
-          </p>
-        </div>
-
-        <div className="ch-date">
-          <Icon name="clock" size={17} />
-
-          {new Intl.DateTimeFormat("en-US", {
-            weekday: "long",
-            month: "long",
-            day: "numeric",
-          }).format(new Date())}
-        </div>
-      </div>
-
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".pdf,.doc,.docx"
-        onChange={handleFileChange}
-        hidden
-      />
-
-      <Hero onUpload={handleUploadClick} />
-
-      {fileError && (
-        <div className="ch-file-error" role="alert">
-          {fileError}
-
-          <button
-            onClick={() => setFileError("")}
-            aria-label="Dismiss error"
-          >
-            <Icon name="close" size={17} />
-          </button>
-        </div>
-      )}
-
-      <Stats stats={stats} />
-
-      <div className="ch-workspace-grid">
-        <RecommendedJobs onUpload={handleUploadClick} />
-
-        <aside className="ch-right-column">
-          <ResumeCard
-            resume={resume}
-            onUpload={handleUploadClick}
-          />
-
-          <GettingStarted resume={resume} />
-        </aside>
-      </div>
-
-      <footer className="ch-footer">
-        <span>© 2026 CareerMatchAI</span>
-
-        <span>Designed for your next chapter.</span>
-
-        <div>
-          <Link to="/privacy">Privacy</Link>
-          <Link to="/terms">Terms</Link>
-        </div>
-      </footer>
-    </>
-  );
+export default function Home() {
+  return <ResumeDashboard Empty={Hero} />;
 }
-
-export default Home;

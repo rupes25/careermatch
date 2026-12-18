@@ -13,6 +13,6 @@ public class LoginReq {
     @NotBlank(message = "Email is required.")
     private String email;
     @NotBlank(message = "Password is required.")
-    @Size(min = 8,message = "Password should least contain 8 characters.")
+    @Size(min = 8,max = 64,message = "Password should least contain 8 characters.")
     private String password;
 }

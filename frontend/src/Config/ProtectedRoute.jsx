@@ -1,9 +1,10 @@
 import { useContext } from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { AuthContext } from "../context/AuthContext";
 
 const ProtectedRoute = () => {
 
+    const { pathname } = useLocation();
     const { user, loading } = useContext(AuthContext);
 
     if (loading) {
@@ -11,7 +12,7 @@ const ProtectedRoute = () => {
     }
 
     if (!user) {
-        return <Navigate to="/login" replace />;
+        return <Navigate to="/login" state={{ from: pathname }} replace />;
     }
 
     return <Outlet />;

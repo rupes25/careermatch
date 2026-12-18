@@ -1,4 +1,4 @@
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Route, Routes, Navigate } from "react-router-dom";
 import "./App.css";
 import { Toaster } from "react-hot-toast";
 
@@ -10,7 +10,8 @@ import Resume from "./pages/Resume.jsx";
 
 import ProtectedRoute from "./Config/ProtectedRoute.jsx";
 import { AuthProvider } from "./context/AuthProvider";
-// import Profile from "./components/Profile.jsx";
+import Jobs from "./pages/Jobs";
+import Info from "./pages/Info";
 
 function App() {
   return (
@@ -20,6 +21,7 @@ function App() {
         toastOptions={{
           duration: 3000,
           style: {
+            fontFamily: '"DM Sans", sans-serif',
             background: "#163832",
             color: "#DAF1DE",
             border: "1px solid #235347",
@@ -35,13 +37,19 @@ function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
 
+          <Route path="/privacy" element={<Info privacy />} />
+          <Route path="/terms" element={<Info />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+
           {/* Protected Routes */}
           <Route element={<ProtectedRoute />}>
             <Route element={<Workspace />}>
               <Route path="/home" element={<Home />} />
               <Route path="/resume" element={<Resume />} />
+              <Route path="/jobs" element={<Jobs key="recommended" view="recommended" />} />
+              <Route path="/saved-jobs" element={<Jobs key="saved" view="saved" />} />
+              <Route path="/applications" element={<Jobs key="applications" view="applications" />} />
             </Route>
-            {/* <Route path="/profile" element={<Profile />} /> */}
           </Route>
 
         </Routes>

@@ -3,6 +3,8 @@ package com.backend.security;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.Customizer;
@@ -29,16 +31,17 @@ public class SecurityConfig {
 
     // SECURITY CONFIGURATION
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
+    public SecurityFilterChain securityFilterChain(HttpSecurity http, @Value("${app.cookie.secure}") boolean secure)
             throws Exception {
 
+        var tokens = new CookieCsrfTokenRepository();
+        tokens.setCookieCustomizer(cookie -> cookie.sameSite("Lax").secure(secure).httpOnly(true).path("/"));
         http
 
                 // CORS configuration
                 .cors(Customizer.withDefaults())
 
-                // Disable CSRF for local development
-                .csrf(csrf -> csrf.disable())
+                .csrf(csrf -> csrf.csrfTokenRepository(tokens))
 
                 // Stateless authentication
                 .sessionManagement(session -> session
@@ -50,6 +53,7 @@ public class SecurityConfig {
                 // Public and protected endpoints
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
+                                "/api/auth/csrf",
                                 "/api/auth/register",
                                 "/api/auth/login",
                                 "/api/auth/logout"

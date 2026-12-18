@@ -2,51 +2,6 @@
 import { useState } from "react";
 import "./Dashboard.css";
 
-const jobs = [
-  {
-    id: 1,
-    company: "Google",
-    initials: "G",
-    role: "Backend Developer",
-    location: "Bengaluru, India",
-    type: "Full-time",
-    experience: "0–2 years",
-    salary: "8–12 LPA",
-    skills: ["Java", "Spring Boot", "SQL"],
-    match: 96,
-    posted: "2 hours ago",
-    url: "https://careers.google.com/",
-  },
-  {
-    id: 2,
-    company: "Microsoft",
-    initials: "M",
-    role: "Software Engineer",
-    location: "Hyderabad, India",
-    type: "Full-time",
-    experience: "1–3 years",
-    salary: "10–15 LPA",
-    skills: ["Java", "REST API", "Azure"],
-    match: 92,
-    posted: "5 hours ago",
-    url: "https://careers.microsoft.com/",
-  },
-  {
-    id: 3,
-    company: "Amazon",
-    initials: "A",
-    role: "Java Developer",
-    location: "Remote",
-    type: "Full-time",
-    experience: "0–2 years",
-    salary: "6–10 LPA",
-    skills: ["Java", "AWS", "Microservices"],
-    match: 89,
-    posted: "1 day ago",
-    url: "https://www.amazon.jobs/",
-  },
-];
-
 function Icon({ name, size = 20, ...props }) {
   const paths = {
     arrow: (
@@ -143,7 +98,7 @@ function Navbar() {
           <a href="#home" onClick={() => setMenuOpen(false)}>
             Home
           </a>
-          <a href="#opportunities" onClick={() => setMenuOpen(false)}>
+          <a href="/jobs" onClick={() => setMenuOpen(false)}>
             Explore jobs
           </a>
           <a href="#how-it-works" onClick={() => setMenuOpen(false)}>
@@ -254,23 +209,21 @@ function HeroVisual() {
         <Icon name="sparkle" size={26} />
       </div>
 
-      {jobs.map((job, index) => (
+      {[["Profile", "Resume analysis"], ["Discovery", "Job matches"], ["Progress", "Applications"]].map(([label, text], index) => (
         <div
-          key={job.id}
+          key={label}
           className={`cm-floating-job cm-floating-job-${index}`}
         >
           <div className="cm-floating-company">
-            {job.initials}
+            <Icon name="check" size={16} />
           </div>
 
           <div className="cm-floating-details">
-            <strong>{job.company}</strong>
-            <span>{job.role}</span>
+            <strong>{label}</strong>
+            <span>{text}</span>
           </div>
 
-          <div className="cm-floating-score">
-            {job.match}%
-          </div>
+
         </div>
       ))}
 
@@ -303,18 +256,18 @@ function Hero() {
           Your resume is all you need to get started.
         </p>
 
-        {/* <div className="cm-hero-actions">
-          <a href="#resume-upload" className="cm-primary-btn cm-large-btn">
+        <div className="cm-hero-actions">
+          <a href="/home" className="cm-primary-btn cm-large-btn">
             <Icon name="upload" size={19} />
             Upload your resume
             <Icon name="arrow" size={18} />
           </a>
 
-          <a href="#opportunities" className="cm-text-btn">
+          <a href="/jobs" className="cm-text-btn">
             Explore jobs
             <Icon name="arrow" size={17} />
           </a>
-        </div> */}
+        </div>
 
         <div className="cm-hero-trust">
           <Icon name="shield" size={17} />
@@ -327,219 +280,6 @@ function Hero() {
   );
 }
 
-
-function JobCard({ job, saved, onSave }) {
-  return (
-    <article className="cm-job-card">
-      <div className="cm-job-top">
-        <div className="cm-company-logo">
-          {job.initials}
-        </div>
-
-        <div className="cm-job-company">
-          <strong>{job.company}</strong>
-          <span>{job.posted}</span>
-        </div>
-
-        <button
-          className={`cm-bookmark ${saved ? "cm-bookmarked" : ""}`}
-          onClick={() => onSave(job.id)}
-          aria-label={saved ? "Remove saved job" : "Save job"}
-          aria-pressed={saved}
-        >
-          <Icon
-            name="bookmark"
-            size={20}
-            fill={saved ? "currentColor" : "none"}
-          />
-        </button>
-      </div>
-
-      <div className="cm-job-title">
-        <h3>{job.role}</h3>
-
-        <div className="cm-job-location">
-          <Icon name="location" size={15} />
-          {job.location}
-        </div>
-      </div>
-
-      <div className="cm-job-meta">
-        <span>
-          <Icon name="briefcase" size={14} />
-          {job.type}
-        </span>
-        <span>{job.experience}</span>
-      </div>
-
-      <div className="cm-job-skills">
-        {job.skills.map((skill) => (
-          <span key={skill}>{skill}</span>
-        ))}
-      </div>
-
-      <div className="cm-match-box">
-        <div className="cm-match-header">
-          <span>
-            <Icon name="sparkle" size={15} />
-            Sample match score
-          </span>
-          <strong>{job.match}%</strong>
-        </div>
-
-        <div
-          className="cm-match-track"
-          role="progressbar"
-          aria-label="Sample match score"
-          aria-valuenow={job.match}
-          aria-valuemin={0}
-          aria-valuemax={100}
-        >
-          <div style={{ width: `${job.match}%` }} />
-        </div>
-      </div>
-
-      <div className="cm-job-footer">
-        <div className="cm-salary">
-          <strong>₹ {job.salary}</strong>
-          <span>Estimated annual salary</span>
-        </div>
-
-        <a
-          href={job.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="cm-apply-btn"
-        >
-          Careers
-          <Icon name="arrow" size={16} />
-        </a>
-      </div>
-    </article>
-  );
-}
-
-function JobDiscovery() {
-  const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("all");
-  const [savedJobs, setSavedJobs] = useState([]);
-
-  const toggleSave = (id) => {
-    setSavedJobs((previous) =>
-      previous.includes(id)
-        ? previous.filter((item) => item !== id)
-        : [...previous, id]
-    );
-  };
-
-  const filteredJobs = jobs.filter((job) => {
-    const searchable = [
-      job.role,
-      job.company,
-      job.location,
-      ...job.skills,
-    ].join(" ").toLowerCase();
-
-    const matchesQuery = searchable.includes(
-      query.trim().toLowerCase()
-    );
-
-    const matchesFilter =
-      filter === "all" ||
-      (filter === "remote" && job.location === "Remote") ||
-      (filter === "saved" && savedJobs.includes(job.id));
-
-    return matchesQuery && matchesFilter;
-  });
-
-  return (
-    <section className="cm-discovery" id="opportunities">
-      <div className="cm-section-heading">
-        <div>
-          <span className="cm-section-label">
-            02 / DISCOVER OPPORTUNITIES
-          </span>
-
-          <h2>Good work starts here.</h2>
-
-          <p>
-            Explore opportunities that could be your next career move.
-          </p>
-        </div>
-
-        <div className="cm-result-count">
-          <span className="cm-status-dot" />
-          {filteredJobs.length} opportunities
-        </div>
-      </div>
-
-      <div className="cm-discovery-toolbar">
-        <div className="cm-filter-tabs">
-          {[
-            { value: "all", label: "All opportunities" },
-            { value: "remote", label: "Remote" },
-            { value: "saved", label: `Saved (${savedJobs.length})` },
-          ].map((tab) => (
-            <button
-              key={tab.value}
-              className={filter === tab.value ? "cm-active-tab" : ""}
-              aria-pressed={filter === tab.value}
-              onClick={() => setFilter(tab.value)}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <div className="cm-search">
-          <Icon name="search" size={18} />
-
-          <input
-            type="search"
-            aria-label="Search opportunities"
-            placeholder="Search roles, companies, skills..."
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </div>
-      </div>
-
-      <div className="cm-job-grid">
-        {filteredJobs.map((job) => (
-          <JobCard
-            key={job.id}
-            job={job}
-            saved={savedJobs.includes(job.id)}
-            onSave={toggleSave}
-          />
-        ))}
-      </div>
-
-      {filteredJobs.length === 0 && (
-        <div className="cm-empty-state">
-          <Icon name="search" size={32} />
-          <h3>No opportunities found</h3>
-          <p>Try another search or change your filters.</p>
-
-          <button
-            className="cm-primary-btn"
-            onClick={() => {
-              setQuery("");
-              setFilter("all");
-            }}
-          >
-            Reset filters
-          </button>
-        </div>
-      )}
-
-      <p className="cm-demo-note">
-        Illustrative opportunities and match scores.
-        Live recommendations will appear after backend integration.
-      </p>
-    </section>
-  );
-}
 
 function HowItWorks() {
   const steps = [
@@ -622,7 +362,7 @@ function Dashboard() {
       <main className="cm-container">
         <Hero />
 
-        <JobDiscovery />
+
         <HowItWorks />
       </main>
 

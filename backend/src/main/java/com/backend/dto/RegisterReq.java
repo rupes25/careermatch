@@ -21,6 +21,7 @@ public class RegisterReq {
 
     @NotBlank(message = "Email is required")
     @Email(message = "Please enter a valid email address")
+    @Size(max = 254)
     private String email;
 
     @NotBlank(message = "Password is required")

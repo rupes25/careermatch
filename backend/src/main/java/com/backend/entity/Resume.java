@@ -40,4 +40,8 @@ public class Resume {
 //    to store the extracted text from the resume.
     @Column(columnDefinition = "TEXT")
     private String extractedText;
+
+    @Column(length = 32)
+    private String analysisStatus;
+    private java.time.Instant consentAt;
 }

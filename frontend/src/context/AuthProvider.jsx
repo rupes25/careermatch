@@ -1,50 +1,47 @@
-import { useState, useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useState, useEffect, useCallback } from "react";
 import { AuthContext } from "./AuthContext";
 import { authApi } from "../api/axios";
-
-
-// ye actual kaam krta hai aur check krta hai ki kaun sa user hai.
+import toast from "react-hot-toast";
 
 export const AuthProvider = ({ children }) => {
-    const { pathname } = useLocation();
-    const [user, setUser] = useState(null);
-    const [loading, setLoading] = useState(true);
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
 
-    const setAuthenticatedUser = (authenticatedUser) => {
-        setUser(authenticatedUser);
-        setLoading(false);
+  const setAuthenticatedUser = (profile) => {
+    setUser(profile);
+    setLoading(false);
+  };
+
+  const checkAuth = useCallback(async (signal) => {
+    try {
+      const { data } = await authApi.get("/me", { signal });
+      if (!signal?.aborted) setAuthenticatedUser(data);
+      return data;
+    } catch (error) {
+      if (signal?.aborted) return;
+      setAuthenticatedUser(null);
+      if (error.response?.status !== 401) toast.error("Could not verify your session.");
+    }
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const timer = setTimeout(() => checkAuth(controller.signal), 0);
+    const expire = () => {
+      setUser(null);
+      toast.error("Please sign in again.", { id: "session" });
     };
-
-    const checkAuth = () => {
-        return authApi.get("/me")
-            .then((res) => {
-                setUser(res.data);
-                return res.data;
-            })
-            .catch((err) => {
-                setUser(null);
-
-                if (![401, 403].includes(err.response?.status)) {
-                    console.error(err);
-                }
-
-                return null;
-            })
-            .finally(() => {
-                setLoading(false);
-            });
+    window.addEventListener("session-expired", expire);
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+      window.removeEventListener("session-expired", expire);
     };
-    useEffect(() => {
-        if (["/home", "/resume"].includes(pathname) && !user) {
-            checkAuth();
-        }
-    }, [pathname, user]);
+  }, [checkAuth]);
 
-    return (
-        // yaha pe authProvider AuthContext ko ye saari info share krega jisse wo aage info deliver krega.
-        <AuthContext.Provider value={{ user, setUser, loading, checkAuth, setAuthenticatedUser }}>
-            {children}
-        </AuthContext.Provider>
-    );
+  return (
+    <AuthContext.Provider value={{ user, setUser, loading, checkAuth, setAuthenticatedUser }}>
+      {children}
+    </AuthContext.Provider>
+  );
 };

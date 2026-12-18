@@ -26,7 +26,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String path = request.getServletPath();
 
-        return path.equals("/api/auth/login")
+        return path.equals("/api/auth/csrf") || path.equals("/api/auth/login")
                 || path.equals("/api/auth/register")
                 || path.equals("/api/auth/logout");
     }
@@ -48,13 +48,11 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 String userId = claims.getSubject();
 
                 if (userId == null || userId.isBlank()) {
-                    response.sendError(
-                            HttpServletResponse.SC_UNAUTHORIZED,
-                            "Invalid authentication token."
-                    );
+                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                     return;
                 }
 
+                java.util.UUID.fromString(userId);
                 var authentication =
                         UsernamePasswordAuthenticationToken.authenticated(
                                 userId,
@@ -71,10 +69,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
                 SecurityContextHolder.clearContext();
 
-                response.sendError(
-                        HttpServletResponse.SC_UNAUTHORIZED,
-                        "Invalid authentication token."
-                );
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
 
                 return;
             }

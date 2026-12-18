@@ -48,7 +48,7 @@ class BackendApplicationTests {
 		user.setPassword(passwordEncoder.encode("password123"));
 		userRepository.saveAndFlush(user);
 
-		MvcResult loginResult = mockMvc.perform(post("/api/auth/login")
+		MvcResult loginResult = mockMvc.perform(post("/api/auth/login").with(org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf())
 						.contentType(APPLICATION_JSON)
 						.content("""
 								{"email":"%s","password":"password123"}

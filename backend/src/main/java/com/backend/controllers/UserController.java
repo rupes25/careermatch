@@ -19,6 +19,11 @@ import org.springframework.security.core.Authentication;
 public class UserController {
     private final UserService userService;
 
+    @GetMapping("/csrf")
+    public java.util.Map<String, String> csrf(org.springframework.security.web.csrf.CsrfToken token) {
+        return java.util.Map.of("token", token.getToken());
+    }
+
     @PostMapping("/register")
     public ResponseEntity<RegisterRes> register(@RequestBody @Valid RegisterReq req, HttpServletResponse response) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.register(req, response));

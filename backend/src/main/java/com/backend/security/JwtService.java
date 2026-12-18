@@ -36,8 +36,6 @@ public class JwtService {
 
         return Jwts.builder()
                 .subject(user.getId().toString())
-                .claim("email", user.getEmail())
-                .claim("name", user.getFullName())
                 .issuedAt(issuedAt)
                 .expiration(new Date(issuedAt.getTime() + TOKEN_TTL.toMillis()))
                 .signWith(secretKey)

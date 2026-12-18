@@ -61,6 +61,10 @@ public class UserService {
             );
         }
 
+        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,"Use a shorter password (maximum 72 UTF-8 bytes).");
+        }
+
         // Create user
         User user = new User();
 
@@ -107,7 +111,7 @@ public class UserService {
                 ));
 
         // Verify password
-        if (!passwordEncoder.matches(
+        if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72 || !passwordEncoder.matches(
                 password, user.getPassword())) {
 
             throw new ResponseStatusException(

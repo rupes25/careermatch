@@ -1,0 +1,6 @@
+{
+  "name": "careermatch-qa",
+  "private": true,
+  "scripts": { "test": "node run.cjs" },
+  "devDependencies": { "playwright-core": "1.66.0" }
+}
