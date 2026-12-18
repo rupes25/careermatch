@@ -36,4 +36,8 @@ public class Resume {
 
     @CreationTimestamp
     private LocalDateTime createdAt;
+
+//    to store the extracted text from the resume.
+    @Column(columnDefinition = "TEXT")
+    private String extractedText;
 }

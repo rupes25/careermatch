@@ -41,6 +41,7 @@ public class ResumeService {
     private final UserRepository userRepository;
     private final S3Client s3Client;
     private final S3Presigner s3Presigner;
+    private final ResumeParser resumeParser;
 
     @Value("${aws.s3.bucket}")
     private String bucketName;
@@ -68,6 +69,9 @@ public class ResumeService {
                         HttpStatus.NOT_FOUND,
                         "User not found"
                 ));
+
+//        to save the extracted text from the resume.
+        String extractedText = resumeParser.extractText(file);
 
         // 3. Generate unique S3 reference
         String s3Key = "resumes/" + userId + "/" + UUID.randomUUID();
@@ -100,6 +104,7 @@ public class ResumeService {
         resume.setFileSize(file.getSize());
         resume.setContentType(file.getContentType());
         resume.setS3Key(s3Key);
+        resume.setExtractedText(extractedText);
 
         // 6. Save reference in PostgreSQL
         Resume savedResume;
@@ -187,3 +192,6 @@ public class ResumeService {
         }
     }
 }
+
+
+
