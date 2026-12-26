@@ -15,22 +15,24 @@ public class CorsConfig {                      //CORS CONFIGURATION
     @Bean
     public CorsConfigurationSource corsConfigurationSource(@Value("${app.origin}") String origin) {
 
-        CorsConfiguration config = new CorsConfiguration();
+        CorsConfiguration configuration = new CorsConfiguration();
 
-        config.setAllowedOrigins(List.of(origin));
-
-        config.setAllowedMethods(List.of(
-                "GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"
+        configuration.setAllowedOrigins(List.of(
+                "http://localhost:5173",
+                "https://careermatch-chi.vercel.app"
         ));
 
-        config.setAllowedHeaders(List.of("Content-Type","X-XSRF-TOKEN","Accept"));
+        configuration.setAllowedMethods(List.of(
+                "GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"
+        ));
 
-        config.setAllowCredentials(true);
+        configuration.setAllowedHeaders(List.of("*"));
+        configuration.setAllowCredentials(true);
 
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
 
-        source.registerCorsConfiguration("/**", config);
+        source.registerCorsConfiguration("/**", configuration);
 
         return source;
     }
