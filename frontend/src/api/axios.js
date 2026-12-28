@@ -1,6 +1,8 @@
 import axios from "axios";
 
-const baseURL = (import.meta.env.VITE_API_URL || "http://localhost:8081/api").replace(/\/$/, "");
+const baseURL = (
+    import.meta.env.VITE_API_URL || "http://localhost:8081/api"
+).replace(/\/$/, "");
 const client = (path) => axios.create({ baseURL: baseURL + path, withCredentials: true, timeout: 100000 });
 export const authApi = client("/auth");
 export const jobsApi = client("/jobs");
