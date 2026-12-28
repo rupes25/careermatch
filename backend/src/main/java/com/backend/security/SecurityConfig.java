@@ -35,7 +35,12 @@ public class SecurityConfig {
             throws Exception {
 
         var tokens = new CookieCsrfTokenRepository();
-        tokens.setCookieCustomizer(cookie -> cookie.sameSite("Lax").secure(secure).httpOnly(true).path("/"));
+        tokens.setCookieCustomizer(cookie ->
+                cookie.sameSite(secure ? "None" : "Lax")
+                        .secure(secure)
+                        .httpOnly(true)
+                        .path("/")
+        );
         http
 
                 // CORS configuration
